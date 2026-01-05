@@ -18,6 +18,7 @@ import {
 export default function CommunityScreen() {
   const colorScheme = useColorScheme();
   const [flaggingPostId, setFlaggingPostId] = useState<string | null>(null);
+  const [flaggedPosts, setFlaggedPosts] = useState<Set<string>>(new Set());
   const [posts] = useState<CommunityPost[]>(MOCK_POSTS);
 
   const handleFlagPress = (postId: string) => {
@@ -45,6 +46,9 @@ export default function CommunityScreen() {
     setFlaggingPostId(postId);
     try {
       const result = await flagPost(postId, reason);
+      if (result.success) {
+        setFlaggedPosts((prev) => new Set(prev).add(postId));
+      }
       Alert.alert(result.success ? "Success" : "Error", result.message, [
         { text: "OK" },
       ]);
@@ -57,7 +61,9 @@ export default function CommunityScreen() {
 
   const renderPost = ({ item }: { item: CommunityPost }) => {
     const isFlagging = flaggingPostId === item.id;
+    const isFlagged = flaggedPosts.has(item.id);
     const postBorderColor = colorScheme === "dark" ? "#333" : "#e0e0e0";
+    const colors = Colors[colorScheme ?? "light"];
 
     return (
       <View
@@ -82,13 +88,24 @@ export default function CommunityScreen() {
             style={[
               styles.flagButton,
               { borderColor: colors.tint },
-              isFlagging && styles.flagButtonDisabled,
+              (isFlagging || isFlagged) && styles.flagButtonDisabled,
             ]}
             onPress={() => handleFlagPress(item.id)}
-            disabled={isFlagging}
+            disabled={isFlagging || isFlagged}
           >
             {isFlagging ? (
               <ActivityIndicator size="small" color={colors.tint} />
+            ) : isFlagged ? (
+              <>
+                <IconSymbol
+                  name="checkmark.circle.fill"
+                  size={16}
+                  color={colors.tint}
+                />
+                <Text style={[styles.flagButtonText, { color: colors.tint }]}>
+                  Flagged
+                </Text>
+              </>
             ) : (
               <>
                 <IconSymbol name="flag.fill" size={16} color={colors.tint} />
