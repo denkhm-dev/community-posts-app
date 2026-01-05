@@ -64,14 +64,3 @@ export async function flagPost(
     };
   }
 }
-
-export async function getPostFlagCount(postId: string): Promise<number> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/flags/count/${postId}`);
-    const data = await response.json();
-    return data.count || 0;
-  } catch (error) {
-    console.error("Error getting flag count:", error);
-    return 0;
-  }
-}
