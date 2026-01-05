@@ -1,50 +1,50 @@
-# Welcome to your Expo app 👋
+# Community Post Flagging Feature
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## 1. What did you build in the time allowed?
 
-## Get started
+I built a community post flagging feature with both frontend and backend components:
 
-1. Install dependencies
+**Mobile App (React Native):**
 
-   ```bash
-   npm install
-   ```
+- A community posts screen displaying a list of mocked posts
+- Each post has a "Flag" button that opens a dialog with flagging reasons (Spam, Inappropriate, Harassment, False Information)
+- Visual feedback showing loading states during flagging
+- Once a post is successfully flagged, the button becomes disabled and shows "Flagged" status
+- Dark mode support
 
-2. Start the app
+**Backend (Express + TypeScript):**
 
-   ```bash
-   npx expo start
-   ```
+- RESTful API endpoint (`POST /api/flags`) to handle flag submissions
+- Duplicate prevention logic that prevents the same user from flagging the same post twice
+- In-memory data store for flags (can be replaced with a database in production)
 
-In the output, you'll find options to open the app in a
+## 2. What would you build next with more time?
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+1. **Authentication**: Replace device-based user IDs with proper authentication
+2. **Database**: Replace in-memory storage with Firebase
+3. **Admin Dashboard**: Create an interface for moderators to review flagged posts and take action
+4. **Auto-moderation**: Implement logic to automatically hide posts that receive a certain number of flags
+5. **Real Post Data**: Connect to a database for actual community posts instead of mocked data
+6. **Post Details Screen**: Add navigation to view full post details before flagging
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 3. How would this feature connect to the rest of a real app?
 
-## Get a fresh project
+- **Post Management**: Posts would come from a database, populated by users through a "Create Post" screen
+- **User Authentication**: Firebase would provide real user IDs instead of device-based IDs
+- **Post Feed**: The community screen would be part of a larger feed with pagination, pull-to-refresh, and real-time updates
 
-When you're ready, run:
+## 4. What potential issues do you see with scaling or users?
 
-```bash
-npm run reset-project
-```
+1. **Server Overload**: Too many simultaneous flag requests could slow down the server. Need rate limiting.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+2. **Network Failures**: Users with poor internet might not be able to flag posts. Need retry logic and error handling.
 
-## Learn more
+3. **Abuse**: Malicious users could spam flags. Need rate limiting and monitoring.
 
-To learn more about developing your project with Expo, look at the following resources:
+## 5. How would you monitor or track errors in production?
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. **Error Tracking Services**: Use Sentry to automatically catch and log all crashes and errors.
 
-## Join the community
+2. **Health Monitoring**: Check if the server is running and set up alerts if it goes down.
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+3. **Server Logs**: Keep logs of all API requests to see what's failing and why.
