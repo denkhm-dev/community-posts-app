@@ -1,3 +1,4 @@
+import { API_BASE_URL, USER_ID_KEY } from "@/constants/api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export type FlagReason =
@@ -6,12 +7,8 @@ export type FlagReason =
   | "Harassment"
   | "False Information";
 
-const API_BASE_URL = "http://localhost:3000";
-
-const USER_ID_KEY = "user_id";
-
 function generateUserId(): string {
-  return `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  return `user_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
 }
 
 async function getUserId(): Promise<string> {
