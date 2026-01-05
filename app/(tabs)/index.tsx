@@ -1,98 +1,238 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { Colors } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { flagPost, FlagReason } from "@/services/flaggingService";
+import React, { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+interface CommunityPost {
+  id: string;
+  author: string;
+  content: string;
+  timestamp: string;
+}
 
-export default function HomeScreen() {
+const MOCK_POSTS: CommunityPost[] = [
+  {
+    id: "post_1",
+    author: "John Doe",
+    content:
+      "Just finished reading an amazing book about React Native! Highly recommend it to everyone.",
+    timestamp: "2 hours ago",
+  },
+  {
+    id: "post_2",
+    author: "Jane Smith",
+    content:
+      "Looking for recommendations for the best coffee shops in the area. Any suggestions?",
+    timestamp: "5 hours ago",
+  },
+  {
+    id: "post_3",
+    author: "Mike Johnson",
+    content:
+      "Check out this amazing deal! Click here now! Limited time offer!!!",
+    timestamp: "1 day ago",
+  },
+  {
+    id: "post_4",
+    author: "Sarah Williams",
+    content:
+      "Sharing some thoughts on mobile app development best practices. What do you think?",
+    timestamp: "2 days ago",
+  },
+  {
+    id: "post_5",
+    author: "Alex Brown",
+    content: "This is inappropriate content that should be flagged.",
+    timestamp: "3 days ago",
+  },
+];
+
+const FLAG_REASONS: FlagReason[] = [
+  "Spam",
+  "Inappropriate",
+  "Harassment",
+  "False Information",
+];
+
+export default function CommunityScreen() {
+  const colorScheme = useColorScheme();
+  const [flaggingPostId, setFlaggingPostId] = useState<string | null>(null);
+  const [posts] = useState<CommunityPost[]>(MOCK_POSTS);
+
+  const handleFlagPress = (postId: string) => {
+    Alert.alert(
+      "Flag Post",
+      "Why are you flagging this post?",
+      [
+        ...FLAG_REASONS.map((reason) => ({
+          text: reason,
+          onPress: () => handleFlagReasonSelected(postId, reason),
+        })),
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
+  const handleFlagReasonSelected = async (
+    postId: string,
+    reason: FlagReason
+  ) => {
+    setFlaggingPostId(postId);
+    try {
+      const result = await flagPost(postId, reason);
+      Alert.alert(result.success ? "Success" : "Error", result.message, [
+        { text: "OK" },
+      ]);
+    } catch {
+      Alert.alert("Error", "An unexpected error occurred. Please try again.");
+    } finally {
+      setFlaggingPostId(null);
+    }
+  };
+
+  const renderPost = ({ item }: { item: CommunityPost }) => {
+    const isFlagging = flaggingPostId === item.id;
+    const postBorderColor = colorScheme === "dark" ? "#333" : "#e0e0e0";
+
+    return (
+      <View
+        style={[
+          styles.postContainer,
+          { borderColor: postBorderColor, backgroundColor: colors.background },
+        ]}
+      >
+        <View style={styles.postHeader}>
+          <Text style={[styles.author, { color: colors.text }]}>
+            {item.author}
+          </Text>
+          <Text style={[styles.timestamp, { color: colors.text }]}>
+            {item.timestamp}
+          </Text>
+        </View>
+        <Text style={[styles.content, { color: colors.text }]}>
+          {item.content}
+        </Text>
+        <View style={styles.postFooter}>
+          <TouchableOpacity
+            style={[
+              styles.flagButton,
+              { borderColor: colors.tint },
+              isFlagging && styles.flagButtonDisabled,
+            ]}
+            onPress={() => handleFlagPress(item.id)}
+            disabled={isFlagging}
+          >
+            {isFlagging ? (
+              <ActivityIndicator size="small" color={colors.tint} />
+            ) : (
+              <>
+                <IconSymbol name="flag.fill" size={16} color={colors.tint} />
+                <Text style={[styles.flagButtonText, { color: colors.tint }]}>
+                  Flag
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const borderColor = colorScheme === "dark" ? "#333" : "#e0e0e0";
+
+  const colors = Colors[colorScheme ?? "light"];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { borderBottomColor: borderColor }]}>
+        <Text style={[styles.title, { color: colors.text }]}>
+          Community Posts
+        </Text>
+      </View>
+      <FlatList
+        data={posts}
+        renderItem={renderPost}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
+  header: {
+    padding: 20,
+    paddingTop: 60,
+    borderBottomWidth: 1,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+  },
+  listContent: {
+    padding: 16,
+  },
+  postContainer: {
+    padding: 16,
+    marginBottom: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  postHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  author: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  timestamp: {
+    fontSize: 12,
+    opacity: 0.6,
+  },
+  content: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  postFooter: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+  },
+  flagButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    gap: 6,
+  },
+  flagButtonDisabled: {
+    opacity: 0.5,
+  },
+  flagButtonText: {
+    fontSize: 14,
+    fontWeight: "500",
   },
 });
